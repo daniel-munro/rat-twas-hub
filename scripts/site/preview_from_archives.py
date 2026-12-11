@@ -9,9 +9,10 @@ import tarfile
 import tempfile
 from pathlib import Path
 
+from trait_counts import SUMMARY_FIELDS, summarize
+
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "jekyll"
-SUMMARY_FIELDS = ["NUM.LOCI", "NUM.JOINT.GENES", "NUM.GENES", "AVG.CHISQ"]
 
 
 def read_tsv(path):
@@ -26,7 +27,7 @@ def write_tsv(path, fields, rows):
         writer.writerows(rows)
 
 
-def restore_trait(trait, workdir):
+def restore_trait(trait, workdir, threshold):
     output = workdir / "data/twas_out"
     archive = SITE / f"data/{trait}.tar.bz2"
     tables = {f"{trait}.all.tsv", f"{trait}.post.tsv"}
@@ -50,24 +51,24 @@ def restore_trait(trait, workdir):
             if not locus_files.fullmatch(name) or not (output / name).is_file():
                 raise ValueError(f"Missing locus file in {archive}: {locus['FILE']}{suffix}")
 
+    hits = set()
     # Match the workflow summary, including rows with missing Z-scores in the mean.
     with (output / f"{trait}.all.tsv").open(newline="") as stream:
         reader = csv.reader(stream, delimiter="\t")
-        z_col = next(reader).index("TWAS.Z")
+        header = next(reader)
+        z_col, p_col = map(header.index, ("TWAS.Z", "TWAS.P"))
+        key_cols = list(map(header.index, ("PANEL", "FILE", "ID")))
         n_rows = 0
         sum_chisq = 0.0
         for row in reader:
             n_rows += 1
+            if row[p_col] not in ("", "NA", "NaN") and float(row[p_col]) < threshold:
+                hits.add(tuple(row[i] for i in key_cols))
             if row[z_col] not in ("", "NA", "NaN"):
                 sum_chisq += float(row[z_col]) ** 2
 
-    return {
-        "ID": trait,
-        "NUM.LOCI": len(loci),
-        "NUM.JOINT.GENES": sum(int(row["JOINT.GENES"]) for row in loci),
-        "NUM.GENES": sum(int(row["HIT.GENES"]) for row in loci),
-        "AVG.CHISQ": f"{sum_chisq / n_rows:.6g}" if n_rows else "NA",
-    }
+    avg_chisq = f"{sum_chisq / n_rows:.6g}" if n_rows else "NA"
+    return summarize(trait, hits, loci, workdir, avg_chisq)
 
 
 def stage_site(workdir, genes):
@@ -126,14 +127,17 @@ def main():
         (data / name).symlink_to(ROOT / "data" / name)
     shutil.copyfile(site / "_data/panels.tsv", data / "panels.tsv")
 
-    summaries = [restore_trait(trait, workdir) for trait in traits]
+    with (data / "all_models.tsv").open() as models:
+        threshold = 0.05 / (sum(1 for _ in models) - 1)
+    summaries = [restore_trait(trait, workdir, threshold) for trait in traits]
     write_tsv(data / "traits.summary.tsv", ["ID", *SUMMARY_FIELDS], summaries)
     fields = ["ID", "N", "PROJECT", "TAGS", "NAME", "DESCRIPTION"]
     write_tsv(data / "traits.tsv", ["OUTPUT", *fields], [
         {"OUTPUT": f"data/twas_out/{trait}.all.tsv", **metadata[trait]} for trait in traits
     ])
-    write_tsv(site / "_data/traits.tsv", [*fields, "NUM_LOCI", "NUM_JOINT_GENES", "NUM_GENES"], [
-        {**metadata[row["ID"]], **{key.replace(".", "_"): row[key] for key in SUMMARY_FIELDS[:3]}}
+    counts = SUMMARY_FIELDS[:-1]
+    write_tsv(site / "_data/traits.tsv", [*fields, *(key.replace(".", "_") for key in counts)], [
+        {**metadata[row["ID"]], **{key.replace(".", "_"): row[key] for key in counts}}
         for row in summaries
     ])
 

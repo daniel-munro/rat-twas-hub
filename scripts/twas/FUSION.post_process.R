@@ -7,7 +7,7 @@ suppressMessages(library("RColorBrewer"))
 
 gene_id <- function(pheno_ID) {
     # Extract gene ID from RNA phenotype ID
-    regmatches(pheno_ID, regexpr("^[^:.]+", pheno_ID))
+    sub("__.*$", "", pheno_ID)
 }
 
 allele.qc = function(a1,a2,ref1,ref2) {

@@ -42,6 +42,13 @@ where: "locus_num", page.locus_num | first %}
 <h3>Associated models</h3>
 
 <p>
+  Hit genes <strong>{{ locus.hit_genes }}</strong> ·
+  Significant RNA models <strong>{{ locus.hit_models }}</strong> ·
+  Selected models <strong>{{ locus.joint_models }}</strong> ·
+  Genes with selected models <strong>{{ locus.joint_genes }}</strong>
+</p>
+
+<p>
   Joint selection records which RNA models the stepwise conditional TWAS
   retained. Colocalization separately compares the local RNA and GWAS signals
   for evidence of a shared or distinct causal variant. Both can help prioritize

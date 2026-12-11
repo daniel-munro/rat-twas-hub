@@ -5,7 +5,7 @@ layout: base
 ---
 
 {: .text-center }
-### **{{ site.data.stats.n_traits }}** traits &middot; **{{ site.data.stats.n_loci }}** associated loci &middot; **{{ site.data.stats.n_gene_trait_assocs }}** gene/trait associations
+### **{{ site.data.stats.n_traits }}** traits &middot; **{{ site.data.stats.n_loci }}** associated loci &middot; **{{ site.data.stats.n_gene_trait_assocs }}** unique gene–trait pairs
 
 <p><a href="{{ site.baseurl }}assets/downloads/traits.tsv" download>Download trait metadata (TSV)</a>, including GWAS sample sizes, project IDs, tags, names, and descriptions.</p>
 
@@ -24,8 +24,10 @@ layout: base
         <th data-bs-toggle="tooltip" data-bs-placement="top" title="Trait">Trait</th>
         <th data-bs-toggle="tooltip" data-bs-placement="top" title="Number of individuals in the GWAS">N</th>
         <th data-bs-toggle="tooltip" data-bs-placement="top" title="Number of associated genomic loci"># loci</th>
-        <th data-bs-toggle="tooltip" data-bs-placement="top" title="Number of independent genes selected in the per-locus joint analyses"># indep. genes</th>
-        <th data-bs-toggle="tooltip" data-bs-placement="top" title="Total number of genes with significant associations"># total genes</th>
+        <th title="Distinct genes with a significant RNA model">Hit genes</th>
+        <th title="All significant RNA models, including hits outside reported loci">Hit models</th>
+        <th title="RNA models retained by stepwise conditioning">Selected models</th>
+        <th title="Distinct genes with a selected RNA model">Genes with selected models</th>
         <th data-bs-toggle="tooltip" data-bs-placement="top" title="Project that produced the GWAS data">Project</th>
         <th data-bs-toggle="tooltip" data-bs-placement="top" title="Link to download the FUSION TWAS association data">Data</th>
       </tr>
@@ -36,8 +38,10 @@ layout: base
         <td><a href="{{ site.baseurl }}traits/{{ trait.ID }}">{{ trait.NAME }}</a></td>
         <td>{{ trait.N }}</td>
         <td>{{ trait.NUM_LOCI }}</td>
-        <td>{{ trait.NUM_JOINT_GENES }}</td>
         <td>{{ trait.NUM_GENES }}</td>
+        <td>{{ trait.NUM_MODELS }}</td>
+        <td>{{ trait.NUM_JOINT_MODELS }}</td>
+        <td>{{ trait.NUM_JOINT_GENES }}</td>
         <td><a href="{{ site.baseurl }}projects/#{{ trait.PROJECT }}">{{ trait.PROJECT }}</a></td>
         <td>{% if site.preview %}&mdash;{% else %}<a href="{{ site.baseurl }}data/{{ trait.ID }}.tar.bz2"><i class="far fa-file-archive" aria-hidden="true"></i></a>{% endif %}</td>
       </tr>
@@ -66,8 +70,8 @@ layout: base
                 }
             },
             columnDefs: [
-                { className: "dt-left dt-head-left", targets: [0, 5, 6] },
-                { className: "dt-right dt-head-right", targets: [1, 2, 3, 4] },
+                { className: "dt-left dt-head-left", targets: [0, 7, 8] },
+                { className: "dt-right dt-head-right", targets: [1, 2, 3, 4, 5, 6] },
             ],
             order: [[2, 'desc']]
         });

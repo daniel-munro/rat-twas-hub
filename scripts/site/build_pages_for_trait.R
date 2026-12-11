@@ -83,7 +83,7 @@ trait_loci <- read_tsv(
   arrange(chr_num, P0) |>
   select(-chr_num) |>
   mutate(locus_num = seq_len(n()),
-         genes = "")
+         hit_models = integer(n()), joint_models = integer(n()), genes = "")
 
 # Joint genes are needed for the trait's locus table; locus pages are separate
 # tracked outputs rendered by build_locus_page.R.
@@ -93,18 +93,25 @@ for (i_locus in seq_len(nrow(trait_loci))) {
     str_glue("{trait_loci$FILE[i_locus]}.genes"),
     col_types = cols(PANEL = "c", FILE = "c", ID = "c", JOINT = "l", .default = "-")
   )
-  trait_loci$genes[i_locus] <- str_c(
-    sort(unique(pheno_to_gene_id(locus_models$ID[locus_models$JOINT]))), collapse = ","
-  )
-  locus_keys[[i_locus]] <- distinct(locus_models, PANEL, FILE, ID) |>
+  stopifnot(!anyNA(locus_models$JOINT), !anyNA(locus_models$ID))
+  genes <- pheno_to_gene_id(locus_models$ID)
+  selected_genes <- sort(unique(genes[locus_models$JOINT]))
+  # Count the same rows as the detail table, even for older FUSION reports.
+  trait_loci$HIT.GENES[i_locus] <- n_distinct(genes)
+  trait_loci$hit_models[i_locus] <- nrow(locus_models)
+  trait_loci$JOINT.GENES[i_locus] <- length(selected_genes)
+  trait_loci$joint_models[i_locus] <- sum(locus_models$JOINT)
+  trait_loci$genes[i_locus] <- str_c(selected_genes, collapse = ",")
+  locus_keys[[i_locus]] <- locus_models |>
     mutate(locus = i_locus)
 }
 
 # Match exact model rows rather than assigning a hit by the gene's coordinates.
 # Some significant models have no post-processing locus.
 hit_loci <- bind_rows(tibble(PANEL = character(), FILE = character(), ID = character(),
-                             locus = integer()), bind_rows(locus_keys)) |>
-  summarise(locus = paste(sort(unique(locus)), collapse = ","), .by = c(PANEL, FILE, ID))
+                             JOINT = logical(), locus = integer()), bind_rows(locus_keys)) |>
+  summarise(locus = paste(sort(unique(locus)), collapse = ","), joint = any(JOINT),
+            .by = c(PANEL, FILE, ID))
 trait_hits <- trait_assocs |>
   filter(p < threshold) |>
   left_join(hit_loci, by = c("PANEL", "FILE", "ID"), relationship = "many-to-one") |>
@@ -112,7 +119,7 @@ trait_hits <- trait_assocs |>
             by = "PANEL", relationship = "many-to-one") |>
   arrange(p, desc(abs(TWAS.Z)), PANEL, ID, FILE) |>
   select(gene_id, tissue = TISSUE, modality = MODALITY, pheno_id = ID,
-         twas_z = TWAS.Z, twas_p = TWAS.P, locus)
+         twas_z = TWAS.Z, twas_p = TWAS.P, locus, joint)
 dir.create("jekyll/_data/trait_hits", showWarnings = FALSE, recursive = TRUE)
 write_tsv(trait_hits, str_glue("jekyll/_data/trait_hits/{trait}.tsv"), na = "")
 
@@ -123,7 +130,9 @@ trait_loci |>
     p0 = P0,
     p1 = P1,
     hit_genes = HIT.GENES,
+    hit_models,
     joint_genes = JOINT.GENES,
+    joint_models,
     best_twas_p = BEST.TWAS.P,
     best_snp_p = BEST.SNP.P,
     cond_snp_p = COND.SNP.P,

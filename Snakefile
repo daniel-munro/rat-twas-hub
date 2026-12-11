@@ -254,20 +254,19 @@ rule combine_chroms_post:
         """
 
 rule traits_info:
-    """Generate traits info file"""
+    """Count all significant genes per trait, including hits outside reported loci."""
     input:
         traits = "data/traits.tsv",
         assocs = expand("data/twas_out/{trait}.all.tsv", trait=traits),
+        tops = expand("data/twas_out/{trait}.top.tsv", trait=traits),
         posts = expand("data/twas_out/{trait}.post.tsv", trait=traits),
+        locus_models = lambda wc: [f"{prefix}.genes" for prefix in read_site_loci(
+            str(checkpoints.site_locus_manifest.get().output.tsv)).FILE],
+        counter = "scripts/site/trait_counts.py",
     output:
         tsv = "data/traits.summary.tsv"
     shell:
-        """
-        tail -n+2 {input.traits} | awk '{{ print $2 }}' | while read id; do
-            avgchisq=`tail -n+2 data/twas_out/$id.all.tsv | awk '{{ print $19^2 }}' | awk 'BEGIN {{ n=0; s=0; }} {{ n++; s += $1; }} END {{ if ( n > 0 ) print s / n; else print "NA"; }}'`
-            cat data/twas_out/$id.post.tsv | awk -v chi=$avgchisq -v id=$id 'BEGIN {{ loc=0; tothit=0; tot=0; }} $1 != "FILE" {{ tothit += $5; tot+=$6; loc++; }} END {{ print id,loc,tot,tothit,chi }}'
-        done | awk 'BEGIN {{ print "ID NUM.LOCI NUM.JOINT.GENES NUM.GENES AVG.CHISQ" }} {{ print $0 }}' | tr ' ' '\t' > {output.tsv}
-        """
+        "python3 {input.counter:q} > {output.tsv:q}"
 
 rule genes_n_models_info:
     """Count total models per gene"""

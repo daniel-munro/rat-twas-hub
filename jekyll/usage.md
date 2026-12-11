@@ -17,6 +17,12 @@ Expand **Directional secondary-trait test** to see a separate comparison. It sta
 
 **Associations by panel** counts distinct genes with hits and significant models among models with a TWAS P-value for each tissue and modality.
 
+### Reading the counts
+
+**Hit genes** counts each gene once across all significant RNA models. **Hit models** counts the individual models, so several tissues or RNA features can contribute hits for one gene. The trait totals include significant models without a reported locus.
+
+**Selected models** counts the RNA models retained by stepwise conditioning within loci. **Genes with selected models** counts each gene represented by those models once. The trait table counts a model selected in any locus once. A dash in the Selected column means the hit has no reported locus.
+
 ### Locus view
 
 Open locus 2 in the "Locomotion velocity, NPP test" associations table to compare marginal and conditional GWAS results on the same genomic and −log<sub>10</sub> P scales. The summary above the plots reports the marginal and conditional GWAS P at the same original lead SNP. [Locus 2]({{ site.baseurl }}traits/novelty_seeking_test_total_velocity/2/)

@@ -24,16 +24,12 @@ layout: base
 {% endif %}
 <p>Tags: {{ trait.TAGS | replace: ",", " · " }}</p>
 
-{% assign num_loci = trait.NUM_LOCI | plus: 0 %} {% assign num_joint_genes =
-trait.NUM_JOINT_GENES | plus: 0 %} {% assign num_genes = trait.NUM_GENES | plus:
-0 %}
-
 <p class="text-center">
-  <strong>{{ trait.NUM_LOCI }}</strong> {% if num_loci == 1 %}locus{% else
-  %}loci{% endif %} · <strong>{{ trait.NUM_JOINT_GENES }}</strong> gene{% if
-  num_joint_genes != 1 %}s{% endif %} with models selected in the joint analysis ·
-  <strong>{{ trait.NUM_GENES }}</strong> total associated gene{% if num_genes !=
-  1 %}s{% endif %}
+  Loci <strong>{{ trait.NUM_LOCI }}</strong> ·
+  Hit genes <strong>{{ trait.NUM_GENES }}</strong> ·
+  Significant RNA models <strong>{{ trait.NUM_MODELS }}</strong> ·
+  Selected models <strong>{{ trait.NUM_JOINT_MODELS }}</strong> ·
+  Genes with selected models <strong>{{ trait.NUM_JOINT_GENES }}</strong>
 </p>
 
 <img
@@ -49,7 +45,7 @@ trait.NUM_JOINT_GENES | plus: 0 %} {% assign num_genes = trait.NUM_GENES | plus:
 {% elsif hits.size == 0 %}
 <p>No models pass the transcriptome-wide threshold.</p>
 {% else %}
-<p>Each row is one RNA model passing the transcriptome-wide cutoff. A dash indicates no matching locus in the post-processing output.</p>
+<p>Each row is one RNA model passing the transcriptome-wide cutoff. Stepwise conditioning selects models within each locus. A dash indicates that a hit has no reported locus.</p>
 <div class="row g-2 mb-2" id="hit-filters">
   <label class="col-sm">
     Gene
@@ -70,7 +66,7 @@ trait.NUM_JOINT_GENES | plus: 0 %} {% assign num_genes = trait.NUM_GENES | plus:
 </div>
 <table id="trait-hits">
   <thead>
-    <tr><th>Gene</th><th>Tissue</th><th>RNA modality</th><th>RNA phenotype ID</th><th>TWAS Z</th><th>TWAS P</th><th>Locus</th></tr>
+    <tr><th>Gene</th><th>Tissue</th><th>RNA modality</th><th>RNA phenotype ID</th><th>TWAS Z</th><th>TWAS P</th><th>Locus</th><th>Selected</th></tr>
   </thead>
   <tbody>
     {% for hit in hits %}
@@ -89,6 +85,7 @@ trait.NUM_JOINT_GENES | plus: 0 %} {% assign num_genes = trait.NUM_GENES | plus:
           {% endfor %}
         {% else %}—{% endif %}
       </td>
+      <td>{% if hit.joint == "TRUE" %}Yes{% elsif hit.joint == "FALSE" %}No{% else %}—{% endif %}</td>
     </tr>
     {% endfor %}
   </tbody>
@@ -129,15 +126,11 @@ trait.NUM_JOINT_GENES | plus: 0 %} {% assign num_genes = trait.NUM_GENES | plus:
         data-bs-placement="top"
         title="Number of genes with significant associations in this locus"
       >
-        # assoc genes
+        Hit genes
       </th>
-      <th
-        data-bs-toggle="tooltip"
-        data-bs-placement="top"
-        title="Number of transcriptomic models selected by step-wise conditional analysis"
-      >
-        # joint models
-      </th>
+      <th title="Significant RNA models in this locus">Hit models</th>
+      <th title="RNA models retained by stepwise conditioning">Selected models</th>
+      <th title="Distinct genes with at least one selected model">Genes with selected models</th>
       <th
         data-bs-toggle="tooltip"
         data-bs-placement="top"
@@ -164,7 +157,7 @@ trait.NUM_JOINT_GENES | plus: 0 %} {% assign num_genes = trait.NUM_GENES | plus:
         data-bs-placement="top"
         title="Genes with an RNA model retained by stepwise conditional TWAS"
       >
-        Joint genes
+        Genes represented by selected models
       </th>
     </tr>
   </thead>
@@ -184,6 +177,8 @@ trait.NUM_JOINT_GENES | plus: 0 %} {% assign num_genes = trait.NUM_GENES | plus:
       <td>{{ locus.p0 }}</td>
       <td>{{ locus.p1 }}</td>
       <td>{{ locus.hit_genes }}</td>
+      <td>{{ locus.hit_models }}</td>
+      <td>{{ locus.joint_models }}</td>
       <td>{{ locus.joint_genes }}</td>
       <td>{{ locus.best_twas_p }}</td>
       <td>{{ locus.best_snp_p }}</td>
@@ -340,10 +335,10 @@ trait.NUM_JOINT_GENES | plus: 0 %} {% assign num_genes = trait.NUM_GENES | plus:
         },
       },
       columnDefs: [
-        { className: "dt-left dt-head-left", targets: [0, 9] },
+        { className: "dt-left dt-head-left", targets: [0, 11] },
         {
           className: "dt-right dt-head-right",
-          targets: [1, 2, 3, 4, 5, 6, 7, 8],
+          targets: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
         },
       ],
       order: [[0, "asc"]],

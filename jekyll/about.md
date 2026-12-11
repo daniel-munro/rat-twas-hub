@@ -16,7 +16,7 @@ Rat TWAS Hub is managed in the labs of [Abraham Palmer](https://palmerlab.org/) 
 
 #### How is Rat TWAS hub generated?
 
-For each trait, a TWAS is carried out using the [FUSION](http://gusevlab.org/projects/fusion/) software. FUSON post-processing is then used to extract all significant associations (after Bonferroni correction) and grouped into contiguous loci and a step-wise conditional analysis is performed to identify independent associations (see more below).
+For each trait, we use [FUSION](http://gusevlab.org/projects/fusion/) to test RNA models for association. A model is significant when its P-value is below 0.05 divided by the total number of models in the release. FUSION groups hits into loci and uses stepwise conditional analysis to select models within each locus.
 
 The results are processed into TSV and markdown reports. We use a custom Jekyll layout to present these reports as a static web-site with data elements made interactive through javascript. Tables are handled by datatables.js and plots are handled by plotly.js.
 

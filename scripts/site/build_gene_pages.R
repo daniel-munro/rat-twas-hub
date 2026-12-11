@@ -46,7 +46,7 @@ shorten_ids <- function(pheno_id, modality) {
   )
 }
 
-traits_nfo <- read_tsv("data/traits.summary.tsv", col_types = "ciiid")
+traits_nfo <- read_tsv("data/traits.summary.tsv", col_types = cols_only(ID = "c", AVG.CHISQ = "d"))
 
 tbl_traits <- read_tsv("data/traits.tsv", col_types = "ccicccc") |>
   mutate(link = str_glue("<a href='{{{{ site.baseurl }}}}traits/{ID}'>{NAME}</a>")) |>

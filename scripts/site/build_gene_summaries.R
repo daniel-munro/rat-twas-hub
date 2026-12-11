@@ -24,7 +24,7 @@ models <- models |>
 
 hits <- map2(traits$ID, traits$NAME, function(trait, name) {
   read_tsv(str_glue("jekyll/_data/trait_hits/{trait}.tsv"),
-    col_types = "ccccdcc") |>
+    col_types = "ccccdcc-") |>
     mutate(trait_id = trait, trait_name = name, twas_p = as.numeric(twas_p))
 }) |>
   list_rbind() |>

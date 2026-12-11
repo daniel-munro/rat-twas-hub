@@ -3,7 +3,7 @@ suppressPackageStartupMessages(library(tidyverse))
 
 pheno_to_gene_id <- function(pheno_id) str_replace(pheno_id, "__.+$", "")
 tbl_traits <- read_tsv("data/traits.tsv", col_types = "ccicccc") |>
-  left_join(read_tsv("data/traits.summary.tsv", col_types = "ciiid"),
+  left_join(read_tsv("data/traits.summary.tsv", col_types = cols_only(ID = "c", AVG.CHISQ = "d")),
             by = "ID", relationship = "one-to-one")
 n_models <- length(read_lines("data/all_models.tsv")) - 1
 twas_threshold <- 0.05 / n_models

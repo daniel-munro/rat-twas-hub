@@ -37,13 +37,14 @@ gene_id <- function(pheno_id) {
 
 ## Print trait index
 
-traits_nfo <- read_tsv("data/traits.summary.tsv", col_types = "ciiid")
+traits_nfo <- read_tsv("data/traits.summary.tsv", col_types = cols(ID = "c", AVG.CHISQ = "d", .default = "i"))
 
 tbl_traits <- read_tsv("data/traits.tsv", col_types = "ccicccc") |>
   left_join(traits_nfo, by = "ID")
 
 tbl_traits |>
-  select(ID, N, PROJECT, TAGS, NAME, DESCRIPTION, NUM_LOCI = NUM.LOCI, NUM_JOINT_GENES = NUM.JOINT.GENES, NUM_GENES = NUM.GENES) |>
+  select(ID, N, PROJECT, TAGS, NAME, DESCRIPTION, NUM_LOCI = NUM.LOCI, NUM_GENES = NUM.GENES,
+         NUM_MODELS = NUM.MODELS, NUM_JOINT_GENES = NUM.JOINT.GENES, NUM_JOINT_MODELS = NUM.JOINT.MODELS) |>
   write_tsv("jekyll/_data/traits.tsv")
 
 ## Make genes.json
