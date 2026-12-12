@@ -18,6 +18,10 @@ layout: base
 </p>
 
 <p>
+  <a id="association-download" class="btn btn-primary" download
+     href="{{ site.baseurl }}genes/{{ page.id }}/{{ page.id }}.associations.tsv.gz">
+    Download all {{ page.id | escape }} associations (TSV.gz)
+  </a>
   <a class="btn btn-outline-primary" href="https://ratgtex.org/gene/#{{ page.id | uri_escape }}">
     View {{ page.id | escape }} expression and xQTLs in RatGTEx
   </a>
@@ -91,7 +95,7 @@ layout: base
       <th
         data-bs-toggle="tooltip"
         data-bs-placement="top"
-        title="Model number (sorted by decreasing mean Z<sup>2</sup>)"
+        title="Model number (sorted by decreasing sum of Z<sup>2</sup>)"
       >
         #
       </th>
@@ -225,10 +229,15 @@ layout: base
   trait-model pair. <strong>Colors</strong> indicate strength of Z-scores: cells
   with lower negative Z-scores are darker blue, cells with higher positive
   Z-scores are darker red. Significant associations have white and
-  <strong>bolded</strong> text.
+  <strong>bold</strong> text. Gray dashes mark missing Z-scores. The χ² summaries
+  use only observed scores. Hover over a score to see its Z and P values.
 </p>
 
-<table id="assoc">
+<noscript>Enable JavaScript to view the heatmap or use the TSV download above.</noscript>
+<div id="association-status" role="status"></div>
+<div id="association-table" hidden>
+<table id="assoc" data-traits="{{ site.baseurl }}traits/"
+       {% if site.preview %}data-preview="{{ site.preview.traits | join: ',' }}"{% endif %}>
   <thead>
     <tr>
       <th data-bs-toggle="tooltip" data-bs-placement="top" title="Trait">
@@ -266,46 +275,13 @@ layout: base
       {% endfor %}
     </tr>
   </thead>
-  <tbody>
-    {{ content }}
-  </tbody>
+  <tbody></tbody>
 </table>
+</div>
 </details>
 
 <script type="text/javascript" class="init">
   $(document).ready(function () {
-    // Helper functions for continuous color mapping of Z-scores
-    const BLUE = [5, 48, 97];
-    const WHITE = [255, 255, 255];
-    const RED = [135, 3, 20];
-
-    function lerp(a, b, t) {
-      return a + (b - a) * t;
-    }
-
-    function interpRgb(c1, c2, t) {
-      return [
-        Math.round(lerp(c1[0], c2[0], t)),
-        Math.round(lerp(c1[1], c2[1], t)),
-        Math.round(lerp(c1[2], c2[2], t)),
-      ];
-    }
-
-    // Map Z-score to an RGB color array using continuous gradients:
-    // [-Infinity, -10] -> BLUE; [-10, 0] BLUE->WHITE; [0, 10] WHITE->RED; [10, +Infinity] -> RED
-    function zToRgb(z) {
-      if (z <= -10) return BLUE;
-      if (z >= 10) return RED;
-      if (z < 0) {
-        const t = (z + 10) / 10; // -10..0 -> 0..1
-        return interpRgb(BLUE, WHITE, t);
-      } else {
-        // 0..10
-        const t = z / 10; // 0..1
-        return interpRgb(WHITE, RED, t);
-      }
-    }
-
     $("#model-summary").DataTable({ scrollX: true });
     $("#model-diagnostics").on("toggle", function () {
       if (!this.open) return;
@@ -337,59 +313,6 @@ layout: base
         ],
       }).columns.adjust();
     });
-    $("#association-details").on("toggle", function () {
-      if (!this.open) return;
-      $("table#assoc").DataTable({
-        retrieve: true,
-        lengthChange: false,
-        paging: false,
-        info: false,
-        searching: true,
-        scrollX: true,
-        scrollY: 400,
-        order: [[1, "desc"]],
-        language: {
-          search: '<i class="fa fa-search" aria-hidden="true"></i>',
-        },
-        layout: {
-          topStart: function () {
-            let div = document.createElement("div");
-            div.className = "small";
-            div.innerHTML =
-              '<i class="fas fa-info-circle"></i> Hover over column headers to see descriptions';
-            return div;
-          },
-        },
-        columnDefs: [
-          {
-            targets: [0, 1, 2, 3],
-            createdCell: function (td, cellData, rowData, row, col) {
-              $(td).css("background-color", "white");
-            },
-          },
-          {
-            targets: "_all",
-            createdCell: function (td, cellData, rowData, row, col) {
-              // Extract numeric value even if cell contains HTML (e.g., <b>7.8</b>)
-              const text = $(td).text();
-              const z = parseFloat(text);
-
-              if (isNaN(z)) {
-                $(td).css({ "background-color": "white", color: "" });
-                return;
-              }
-
-              const rgb = zToRgb(z);
-              const bg = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
-              // Determine text color from significance (z-score wrapped in <b>)
-              const isBold = $(td).find("b").length > 0;
-              const fg = isBold ? "white" : "black";
-              $(td).css({ "background-color": bg, color: fg });
-            },
-          },
-          { className: "dt-left dt-head-left", targets: 0 },
-        ],
-      }).columns.adjust();
-    });
   });
 </script>
+<script defer src="{{ site.baseurl }}assets/js/gene-associations.js"></script>

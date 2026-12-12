@@ -89,7 +89,9 @@ def stage_site(workdir, genes):
         (site / directory).mkdir(parents=True)
     cached = ["_data/panels.tsv", "_data/projects.tsv", "_data/stats.yml"]
     for gene in genes:
-        cached.extend((f"genes/{gene}.md", f"_data/gene_models/{gene}.tsv"))
+        (site / "genes" / gene).mkdir()
+        cached.extend((f"genes/{gene}.md", f"_data/gene_models/{gene}.tsv",
+                       f"genes/{gene}/{gene}.associations.tsv.gz"))
     for file in cached:
         shutil.copyfile(SITE / file, site / file)
     return site

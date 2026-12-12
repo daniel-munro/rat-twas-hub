@@ -407,13 +407,15 @@ rule jekyll_gene_pages:
     
     Outputs for all genes:
     - jekyll/genes/{gene}.md
+    - jekyll/genes/{gene}/{gene}.associations.tsv.gz
     - jekyll/_data/gene_models/{gene}.tsv
     """
     input:
         panels = "data/panels.tsv",
         all_models = "data/all_models.tsv",
         traits = "data/traits.tsv",
-        traits_info = "data/traits.summary.tsv",
+        associations = traits_df["OUTPUT"].tolist(),
+        renderer = "scripts/site/build_gene_pages.R",
         gtf = gtf,
     output:
         marker = "jekyll/_data/gene_pages.done",
@@ -421,7 +423,7 @@ rule jekyll_gene_pages:
         mem_mb = 32000,
     shell:
         """
-        Rscript scripts/site/build_gene_pages.R {input.gtf}
+        Rscript {input.renderer:q} {input.gtf:q}
         date > {output.marker}
         """
 

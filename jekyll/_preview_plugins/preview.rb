@@ -89,7 +89,7 @@ module PortalPreview
         end
       end
       @genes.each do |id|
-        files << "genes/#{id}.md"
+        files << "genes/#{id}.md" << "genes/#{id}/#{id}.associations.tsv.gz"
         key = @data_reader.sanitize_filename(id)
         summary = optional_data("gene_summaries/#{id}.json")
         if summary

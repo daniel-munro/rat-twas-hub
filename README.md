@@ -95,6 +95,24 @@ bundle exec jekyll build
 scripts/site/deploy.sh
 ```
 
+## Gene association downloads
+
+The `jekyll_gene_pages` rule generates each page, its model diagnostics and
+`jekyll/genes/{gene}/{gene}.associations.tsv.gz` together. Regenerate these
+inputs before building or previewing a snapshot that predates the downloads.
+Jekyll copies the compressed TSV as a static file. The page links to it
+directly and fetches it only when the heatmap opens. The browser decompresses
+it with `DecompressionStream`.
+
+The TSV records one row per trait and model. Model numbers match the gene's
+diagnostics, ordered by decreasing sum of squared observed Z-scores.
+`significant` uses TWAS P < 0.05 divided by the full model count and is
+`NA` for missing P. The heatmap divides the gene's mean squared Z-score
+by `trait_mean_chisq` across all models for that trait. Both means exclude
+missing scores. The ratio is undefined when either mean is missing or the
+denominator is zero. This calculation is independent of the legacy
+`traits.summary.tsv` averages used elsewhere.
+
 ## Fast local preview
 
 Run this from the repository root after generating the site inputs and installing the Jekyll gems.

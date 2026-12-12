@@ -4,12 +4,12 @@
 # data/panels.tsv
 # data/all_models.tsv
 # data/traits.tsv
-# data/traits.summary.tsv
 # GTF annotation passed as the first command-line argument
 # data/twas_out/{trait}.all.tsv (for each trait listed in traits.tsv)
 
 # Outputs:
 # jekyll/genes/{gene}.md
+# jekyll/genes/{gene}/{gene}.associations.tsv.gz
 # jekyll/_data/gene_models/{gene}.tsv
 
 suppressPackageStartupMessages(library(tidyverse))
@@ -46,35 +46,35 @@ shorten_ids <- function(pheno_id, modality) {
   )
 }
 
-traits_nfo <- read_tsv("data/traits.summary.tsv", col_types = cols_only(ID = "c", AVG.CHISQ = "d"))
-
-tbl_traits <- read_tsv("data/traits.tsv", col_types = "ccicccc") |>
-  mutate(link = str_glue("<a href='{{{{ site.baseurl }}}}traits/{ID}'>{NAME}</a>")) |>
-  left_join(traits_nfo, by = "ID", relationship = "one-to-one")
-
-cat("Reading all trait TWAS outputs\n")
-
-tbl_zscores <- tbl_traits |>
-  rename(trait_id = ID) |>
-  reframe(
-    read_tsv(OUTPUT, col_types = cols(PANEL = "c", ID = "c", TWAS.Z = "d", TWAS.P = "d", .default = "-")) |>
-      rename(pheno_id = ID, z = TWAS.Z, p = TWAS.P),
-    .by = trait_id
-  ) |>
-  mutate(gene_id = gene_id(pheno_id)) |>
-  replace_na(list(z = 0, p = 1))
-
-model_order <- tbl_zscores |>
-  summarise(
-    sum_z_sq = sum(z^2, na.rm = TRUE),
-    .by = c(gene_id, PANEL, pheno_id)
-  ) |>
-  arrange(gene_id, desc(sum_z_sq)) |>
-  mutate(model_num = seq_len(n()), .by = gene_id)
-
-cat(str_glue("Loaded {scales::comma(nrow(tbl_zscores))} trait-model rows for {length(unique(tbl_zscores$trait_id))} traits."),"\n")
-
+traits <- read_tsv("data/traits.tsv", col_types = "ccicccc")
 tbl_panels <- read_tsv("data/panels.tsv", col_types = "-c-cc-")
+models <- read_tsv("data/all_models.tsv", col_types = "cccciiiddddddddddddd") |>
+  rename(pheno_id = ID) |>
+  left_join(tbl_panels, by = "PANEL", relationship = "many-to-one") |>
+  mutate(gene_id = gene_id(pheno_id), row = row_number())
+
+# Align each trait to the same model rows before ranking or exporting. Keep
+# only two numeric matrices in memory across traits (about 79M pairs).
+keys <- select(models, PANEL, pheno_id)
+z <- matrix(NA_real_, nrow(models), nrow(traits))
+p <- matrix(NA_real_, nrow(models), nrow(traits))
+for (j in seq_len(nrow(traits))) {
+  results <- read_tsv(traits$OUTPUT[j],
+    col_types = cols_only(PANEL = "c", ID = "c", TWAS.Z = "d", TWAS.P = "d"))
+  stop_for_problems(results)
+  aligned <- left_join(keys, results, by = c("PANEL", "pheno_id" = "ID"),
+    relationship = "one-to-one", unmatched = "error")
+  z[, j] <- aligned$TWAS.Z
+  p[, j] <- aligned$TWAS.P
+}
+
+# Compute the heatmap denominator from observed scores, independently of
+# the legacy trait summary which counts missing scores as zero.
+traits$mean_chisq <- colMeans(z^2, na.rm = TRUE)
+models <- models |>
+  mutate(sum_z_sq = rowSums(z^2, na.rm = TRUE)) |>
+  arrange(gene_id, desc(sum_z_sq)) |>
+  mutate(model_num = row_number(), .by = gene_id)
 
 tbl_gene_annotations <- read_tsv(
   gtf_file,
@@ -92,12 +92,7 @@ tbl_gene_annotations <- read_tsv(
     strand
   )
 
-tbl_models <- read_tsv("data/all_models.tsv", col_types = "cccciiiddddddddddddd") |>
-  rename(pheno_id = ID) |>
-  left_join(tbl_panels, by = "PANEL", relationship = "many-to-one") |>
-  mutate(gene_id = gene_id(pheno_id)) |>
-  left_join(model_order, by = c("gene_id", "PANEL", "pheno_id"), relationship = "one-to-one") |>
-  arrange(gene_id, model_num) |>
+tbl_models <- models |>
   select(
     gene_id,
     model_num,
@@ -131,42 +126,8 @@ tbl_models <- read_tsv("data/all_models.tsv", col_types = "cccciiiddddddddddddd"
     lasso_pv = format(lasso_pv, digits = 3, scientific = TRUE, trim = TRUE),
   )
 
-tbl_genes_traits <- tbl_zscores |>
-  left_join(
-    select(model_order, gene_id, PANEL, pheno_id, model_num),
-    by = c("gene_id", "PANEL", "pheno_id"),
-    relationship = "many-to-one"
-  ) |>
-  arrange(gene_id, trait_id, model_num) |>
-  mutate(
-    significant = p < 0.05 / nrow(tbl_models),
-    z_html = if_else(
-      significant,
-      sprintf("<td><b>%2.1f</b></td>", round(z, 1)),
-      sprintf("<td>%2.1f</td>", round(z, 1))
-    )
-  ) |>
-  summarise(
-    gene_avg_chisq = mean(z^2, na.rm = TRUE),
-    gene_max_chisq = max(z^2, na.rm = TRUE),
-    z_cells = paste(z_html, collapse = ""),
-    .by = c(gene_id, trait_id)
-  ) |>
-  left_join(
-    tbl_traits |>
-      select(trait_id = ID, trait_link = link, trait_avg_chisq = AVG.CHISQ),
-    by = "trait_id",
-    relationship = "many-to-one"
-  ) |>
-  mutate(
-    avg_chisq_ratio = if_else(trait_avg_chisq != 0, gene_avg_chisq / trait_avg_chisq, NA_real_),
-    row_html = sprintf(
-      "<tr><td>%s</td><td>%2.1f</td><td>%2.1f</td><td>%2.1f</td>%s</tr>",
-      trait_link, round(avg_chisq_ratio, 1), round(gene_avg_chisq, 1), round(gene_max_chisq, 1), z_cells
-    )
-  )
-
-all_genes <- sort(unique(tbl_models$gene_id))
+gene_rows <- split(seq_len(nrow(models)), models$gene_id)
+all_genes <- names(gene_rows)
 
 gene_annotations <- tibble(gene_id = all_genes) |>
   left_join(tbl_gene_annotations, by = "gene_id", relationship = "one-to-one")
@@ -186,8 +147,8 @@ dir.create("jekyll/_data/gene_models", recursive = TRUE)
 
 for (i in seq_along(all_genes)) {
   g_id <- all_genes[i]
-  annotation <- gene_annotations |>
-    filter(gene_id == g_id)
+  annotation <- gene_annotations[i, ]
+  rows <- gene_rows[[i]]
   fout_page <- str_glue("jekyll/genes/{g_id}.md")
   fout_models <- str_glue("jekyll/_data/gene_models/{g_id}.tsv")
 
@@ -206,14 +167,29 @@ for (i in seq_along(all_genes)) {
   ) |>
     write_lines(fout_page)
 
-  # Trait association rows (columns ordered by the same precomputed model order)
-  tbl_genes_traits |>
-    filter(gene_id == g_id) |>
-    pull(row_html) |>
-    write(file = fout_page, append = TRUE)
+  # Trait-major order matches R's column-major matrix storage.
+  gene <- models[rows, ]
+  trait_index <- rep(seq_len(nrow(traits)), each = nrow(gene))
+  model_index <- rep(seq_len(nrow(gene)), times = nrow(traits))
+  associations <- tibble(
+    trait_id = traits$ID[trait_index],
+    trait_name = traits$NAME[trait_index],
+    gene_id = g_id,
+    model_num = gene$model_num[model_index],
+    panel = gene$PANEL[model_index],
+    tissue = gene$TISSUE[model_index],
+    modality = gene$MODALITY[model_index],
+    pheno_id = gene$pheno_id[model_index],
+    twas_z = as.vector(z[gene$row, , drop = FALSE]),
+    twas_p = as.vector(p[gene$row, , drop = FALSE]),
+    significant = twas_p < 0.05 / nrow(models),
+    trait_mean_chisq = traits$mean_chisq[trait_index]
+  )
+  dir.create(file.path("jekyll/genes", g_id))
+  write_tsv(associations, str_glue("jekyll/genes/{g_id}/{g_id}.associations.tsv.gz"),
+    num_threads = 1)
 
-  tbl_models |>
-    filter(gene_id == g_id) |>
+  tbl_models[rows, ] |>
     select(-gene_id) |>
     write_tsv(fout_models)
 
