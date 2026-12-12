@@ -9,7 +9,7 @@ module PortalPreview
       @traits = read_ids("traits")
       @genes = read_ids("genes")
       @original_include = site.include
-      site.exclude += %w[traits/ genes/ assets/images/porcupine/ genes.json cross-species.json]
+      site.exclude += %w[traits/ genes/ assets/images/porcupine/ assets/downloads/trait-results/ genes.json cross-species.json]
     end
 
     def read
@@ -74,7 +74,8 @@ module PortalPreview
       files = []
       @traits.each do |id|
         files.concat(["traits/#{id}.md", "assets/images/porcupine/#{id}.png"])
-        @preview_data["trait_hits"][id] = optional_data("trait_hits/#{id}.tsv")
+        %w[hits loci panels].each { |table| files << "assets/downloads/trait-results/#{id}.#{table}.tsv" }
+        @preview_data["trait_hits"][id] = data("trait_hits/#{id}.tsv")
         @preview_data["trait_panels"][id] = data("trait_panels/#{id}.tsv")
         @preview_data["trait_pleio"][id] = data("trait_pleio/#{id}.tsv")
           .select { |row| @traits.include?(row["trait_id"]) }

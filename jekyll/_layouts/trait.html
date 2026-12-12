@@ -17,8 +17,12 @@ layout: base
   <strong>Study</strong>
   <a href="{{ site.baseurl }}projects/#{{ trait.PROJECT }}">{{ study.title | default: trait.PROJECT | escape }}</a>
 </p>
-<p>
-  <a href="{% if site.preview %}{{ site.url }}{% endif %}{{ site.baseurl }}data/{{ trait.ID }}.tar.bz2" download>Download {{ trait.NAME | escape }} xTWAS results (tar.bz2)</a> · {{ site.twas_release }} · {{ site.genome_assembly }} · <a href="{{ site.baseurl }}#reusing-gwas-data">GWAS reuse guidance</a>
+{% assign downloads = site.baseurl | append: "assets/downloads/trait-results/" | append: trait.ID %}
+<p class="d-flex flex-wrap gap-2">
+  <a class="btn btn-primary" href="{{ downloads }}.hits.tsv" download>Download significant models (TSV)</a>
+  <a class="btn btn-outline-primary" href="{% if site.preview %}{{ site.url }}{% endif %}{{ site.baseurl }}data/{{ trait.ID }}.tar.bz2" download>Download full xTWAS archive (tar.bz2)</a>
+</p>
+<p>{{ site.twas_release }} · {{ site.genome_assembly }} · <a href="{{ site.baseurl }}#reusing-gwas-data">GWAS reuse guidance</a>
 </p>
 
 {% if trait.DESCRIPTION != "NA" %}
@@ -95,7 +99,7 @@ layout: base
 {% endif %}
 
 <h3>Significant Loci</h3>
-<p>Start and end positions are in base pairs on {{ site.genome_assembly }} ({{ site.twas_release }}).</p>
+<p><a href="{{ downloads }}.loci.tsv" download>Download loci (TSV)</a> · Start and end positions are in base pairs on {{ site.genome_assembly }} ({{ site.twas_release }}).</p>
 
 <table id="loci">
   <thead>
@@ -298,7 +302,7 @@ layout: base
 {% if first_panel and first_panel.num_tested == nil %}
 <p>Gene and model counts are available after rebuilding the trait data.</p>
 {% else %}
-<p>Each panel counts distinct genes with a hit and significant models among models with a TWAS P-value.</p>
+<p><a href="{{ downloads }}.panels.tsv" download>Download panel counts (TSV)</a> · Each panel counts distinct genes with a hit and significant models among models with a TWAS P-value.</p>
 <table id="panels">
   <thead>
     <tr><th>Tissue</th><th>RNA modality</th><th>Genes with hits</th><th>Significant models</th><th>Models tested</th></tr>

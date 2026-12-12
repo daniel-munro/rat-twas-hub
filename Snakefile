@@ -78,6 +78,8 @@ rule all:
         "jekyll/_data/stats.yml",
         "jekyll/_data/traits.tsv",
         "jekyll/assets/downloads/traits.tsv",
+        "jekyll/assets/downloads/trait-results/significant-models.tsv.gz",
+        expand("jekyll/assets/downloads/trait-results/{trait}.{table}.tsv", trait=traits, table=["loci", "panels"]),
         expand("jekyll/data/{trait}.tar.bz2", trait=traits),
         expand("jekyll/traits/{trait}.md", trait=traits),
         expand("jekyll/_data/trait_pleio/{trait}.tsv", trait=traits),
@@ -330,6 +332,16 @@ rule jekyll_pleiotropy:
         "Rscript {input.renderer:q}"
 
 
+rule jekyll_all_hits:
+    """Combine the per-trait downloads in manifest order with a single header."""
+    input:
+        hits = expand("jekyll/assets/downloads/trait-results/{trait}.hits.tsv", trait=traits),
+    output:
+        "jekyll/assets/downloads/trait-results/significant-models.tsv.gz",
+    shell:
+        "awk 'NR == 1 || FNR > 1' {input.hits:q} | gzip -c > {output:q}"
+
+
 rule jekyll_trait_page:
     """Build the Jekyll page for a single trait"""
     input:
@@ -345,6 +357,9 @@ rule jekyll_trait_page:
         loci = "jekyll/_data/trait_loci/{trait}.tsv",
         panels = "jekyll/_data/trait_panels/{trait}.tsv",
         hits = "jekyll/_data/trait_hits/{trait}.tsv",
+        hit_download = "jekyll/assets/downloads/trait-results/{trait}.hits.tsv",
+        locus_download = "jekyll/assets/downloads/trait-results/{trait}.loci.tsv",
+        panel_download = "jekyll/assets/downloads/trait-results/{trait}.panels.tsv",
     group: "site_trait_{trait}"
     shell:
         "Rscript {input.renderer:q} {wildcards.trait:q}"

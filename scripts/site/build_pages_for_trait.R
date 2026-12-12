@@ -9,6 +9,7 @@
 
 # Outputs:
 # jekyll/traits/{trait}.md
+# jekyll/assets/downloads/trait-results/{trait}.{hits,loci,panels}.tsv
 # jekyll/_data/trait_loci/{trait}.tsv
 # jekyll/_data/trait_panels/{trait}.tsv
 # jekyll/_data/trait_hits/{trait}.tsv
@@ -56,14 +57,15 @@ trait_panels <- trait_assocs |>
 
 # ---- PRINT TRAIT PAGE
 
+download <- function(table, suffix) {
+  table |>
+    mutate(trait_id = trait, .before = 1) |>
+    write_tsv(str_glue("jekyll/assets/downloads/trait-results/{trait}.{suffix}.tsv"))
+}
+
 fout_page <- str_glue("jekyll/traits/{trait}.md")
 fout_loci <- str_glue("jekyll/_data/trait_loci/{trait}.tsv")
 fout_panels <- str_glue("jekyll/_data/trait_panels/{trait}.tsv")
-
-# These directories contain only this trait's generated locus files. Clearing
-# them removes obsolete loci before the downstream locus jobs recreate outputs.
-unlink(str_glue("jekyll/traits/{trait}"), recursive = TRUE)
-unlink(str_glue("jekyll/_data/locus_models/{trait}"), recursive = TRUE)
 
 c(
   "---",
@@ -118,12 +120,16 @@ trait_hits <- trait_assocs |>
   left_join(select(tbl_panels, PANEL, TISSUE, MODALITY),
             by = "PANEL", relationship = "many-to-one") |>
   arrange(p, desc(abs(TWAS.Z)), PANEL, ID, FILE) |>
-  select(gene_id, tissue = TISSUE, modality = MODALITY, pheno_id = ID,
+  select(gene_id, panel = PANEL, tissue = TISSUE, modality = MODALITY, pheno_id = ID,
          twas_z = TWAS.Z, twas_p = TWAS.P, locus, joint)
 dir.create("jekyll/_data/trait_hits", showWarnings = FALSE, recursive = TRUE)
-write_tsv(trait_hits, str_glue("jekyll/_data/trait_hits/{trait}.tsv"), na = "")
+download(trait_hits, "hits")
+# Keep the existing column order consumed by build_gene_summaries.R.
+trait_hits |>
+  select(-panel) |>
+  write_tsv(str_glue("jekyll/_data/trait_hits/{trait}.tsv"), na = "")
 
-trait_loci |>
+loci <- trait_loci |>
   select(
     locus_num,
     chr = CHR,
@@ -138,7 +144,10 @@ trait_loci |>
     cond_snp_p = COND.SNP.P,
     var_exp = VAR.EXP,
     genes,
-  ) |>
+  )
+# Export source P-values and variance fractions before display formatting.
+download(loci, "loci")
+loci |>
   mutate(
     across(c(best_twas_p, best_snp_p, cond_snp_p),
            ~ format(as.numeric(.x), digits = 3, scientific = TRUE)),
@@ -146,12 +155,24 @@ trait_loci |>
   ) |>
   write_tsv(fout_loci)
 
-trait_panels |>
+panels <- trait_panels |>
   select(
+    panel = PANEL,
     tissue = TISSUE,
     modality = MODALITY,
     hit_genes,
     num_hits,
     num_tested,
-  ) |>
+  )
+download(panels, "panels")
+panels |>
+  select(-panel) |>
   write_tsv(fout_panels)
+
+# A download-only build does not schedule the downstream locus pages.
+# Remove only numbered outputs beyond the current set of loci.
+for (directory in c(str_glue("jekyll/traits/{trait}"), str_glue("jekyll/_data/locus_models/{trait}"))) {
+  files <- list.files(directory, pattern = "^[0-9]+[.](md|cond[.]csv|models[.]tsv|tsv)$")
+  numbers <- as.integer(sub("[.].*$", "", files))
+  unlink(file.path(directory, files[numbers > nrow(loci)]))
+}

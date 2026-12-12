@@ -95,6 +95,15 @@ bundle exec jekyll build
 scripts/site/deploy.sh
 ```
 
+## Trait downloads
+
+The `jekyll_trait_page` rule writes `{trait}.hits.tsv`, `{trait}.loci.tsv` and
+`{trait}.panels.tsv` under `jekyll/assets/downloads/trait-results/` from the same
+data as the page tables. The `jekyll_all_hits` rule combines
+the hit tables in manifest order into `significant-models.tsv.gz`. The [usage
+guide](jekyll/usage.md) describes the fields. Run the normal workflow before
+deployment to refresh the corresponding locus pages and gene summaries too.
+
 ## Gene association downloads
 
 The `jekyll_gene_pages` rule generates each page, its model diagnostics and
@@ -128,8 +137,9 @@ related trait, and a trait with no significant loci. The preview builds the
 selected trait pages, all their loci and plots, and the selected gene pages.
 The trait and gene listings and trait comparisons show the sample. The models
 and association results shown for each selected record use the original
-analysis, and references to omitted details appear as plain text. Bulk trait
-archives are omitted.
+analysis, and references to omitted details appear as plain text. Per-trait
+TSVs are included. Archive links point to the live site, and the combined hit
+download is omitted.
 
 Edit the usual files in `jekyll/` while the preview runs. Jekyll watches those
 files and rebuilds the preview on save. The preview writes to `_site-preview`.

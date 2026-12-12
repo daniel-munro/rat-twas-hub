@@ -9,6 +9,10 @@ layout: base
 
 <p><strong>{{ site.twas_release }} · {{ site.genome_assembly }}</strong> · <a href="{{ site.baseurl }}#reusing-gwas-data">GWAS reuse guidance</a></p>
 
+{% assign downloads = site.baseurl | append: "assets/downloads/trait-results/" %}
+{% unless site.preview %}
+<p><a href="{{ downloads }}significant-models.tsv.gz" download>Download significant models across all traits (TSV.gz)</a></p>
+{% endunless %}
 <p><a href="{{ site.baseurl }}assets/downloads/traits.tsv" download>Download trait metadata (TSV)</a>, including GWAS sample sizes, project IDs, tags, names, and descriptions.</p>
 
 <div id="tag-filter-bar" class="mb-3">
@@ -31,7 +35,7 @@ layout: base
         <th title="RNA models retained by stepwise conditioning">Selected models</th>
         <th title="Distinct genes with a selected RNA model">Genes with selected models</th>
         <th data-bs-toggle="tooltip" data-bs-placement="top" title="Project that produced the GWAS data">Project</th>
-        <th data-bs-toggle="tooltip" data-bs-placement="top" title="Download FUSION TWAS results ({{ site.twas_release }}, {{ site.genome_assembly }})">Data</th>
+        <th data-bs-toggle="tooltip" data-bs-placement="top" title="Significant models (TSV) and full xTWAS results (tar.bz2)">Downloads</th>
       </tr>
     </thead>
     <tbody>
@@ -45,7 +49,10 @@ layout: base
         <td>{{ trait.NUM_JOINT_MODELS }}</td>
         <td>{{ trait.NUM_JOINT_GENES }}</td>
         <td><a href="{{ site.baseurl }}projects/#{{ trait.PROJECT }}">{{ trait.PROJECT }}</a></td>
-        <td>{% if site.preview %}&mdash;{% else %}<a href="{{ site.baseurl }}data/{{ trait.ID }}.tar.bz2" aria-label="Download {{ trait.NAME | escape }} xTWAS results ({{ site.twas_release }} · {{ site.genome_assembly }})" download><i class="far fa-file-archive" aria-hidden="true"></i></a>{% endif %}</td>
+        <td class="text-nowrap">
+          <a href="{{ downloads }}{{ trait.ID }}.hits.tsv" download title="Significant models (TSV)" aria-label="Download significant models for {{ trait.NAME | escape }} (TSV)">Hits</a> ·
+          <a href="{% if site.preview %}{{ site.url }}{% endif %}{{ site.baseurl }}data/{{ trait.ID }}.tar.bz2" download title="Full xTWAS results (tar.bz2)" aria-label="Download full xTWAS results for {{ trait.NAME | escape }} (tar.bz2)">Archive</a>
+        </td>
       </tr>
       {% endfor %}
     </tbody>
@@ -72,6 +79,7 @@ layout: base
                 }
             },
             columnDefs: [
+                { orderable: false, searchable: false, targets: 8 },
                 { className: "dt-left dt-head-left", targets: [0, 7, 8] },
                 { className: "dt-right dt-head-right", targets: [1, 2, 3, 4, 5, 6] },
             ],

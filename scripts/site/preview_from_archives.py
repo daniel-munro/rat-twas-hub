@@ -77,13 +77,15 @@ def stage_site(workdir, genes):
     def ignore(directory, names):
         if Path(directory) == SITE:
             return {"_site", "_site-preview", ".jekyll-cache", "data", "_data", "traits", "genes"}
+        if Path(directory) == SITE / "assets/downloads":
+            return {"trait-results"}
         if Path(directory) == SITE / "assets/images":
             return {"porcupine"}
         return set()
 
     shutil.copytree(SITE, site, ignore=ignore)
     for directory in (
-        "traits", "genes", "assets/images/porcupine", "_data/gene_models",
+        "traits", "genes", "assets/images/porcupine", "assets/downloads/trait-results", "_data/gene_models",
         "_data/trait_loci", "_data/trait_panels", "_data/trait_pleio", "_data/locus_models",
     ):
         (site / directory).mkdir(parents=True)

@@ -9,7 +9,13 @@ This page describes an example analysis of an individual trait. First, go to the
 
 ### Trait view
 
-The trait header lists the GWAS sample size and source study and links to the full xTWAS results. Use **Significant xTWAS models** to filter the transcriptome-wide hits by gene, tissue, RNA modality, or locus. Each row represents one RNA model. The **Significant loci** table groups hits into contiguous regions, with links to each locus and to the genes with an RNA model retained by stepwise conditional TWAS. The conditional GWAS P is evaluated at the original lead SNP, the SNP with the lowest marginal GWAS P in the locus. [Models tested]({{ site.baseurl }}models/)
+The trait header lists the GWAS sample size and source study. **Download significant models** gives the complete hit table before any page filters. **Download full xTWAS archive** includes all tested models and post-processing results. The traits listing offers the same files under **Hits** and **Archive**, plus one compressed TSV of hits across all traits.
+
+The hits TSV includes the trait ID, gene, panel, tissue, modality, full RNA phenotype ID, TWAS Z and P, locus number and stepwise selection status (`joint`). Multiple locus numbers are comma-separated. A model selected in any of its loci has `joint=TRUE`. An unassigned hit has `NA` for both locus and selection. A trait with no hits has a header-only TSV.
+
+Download the locus and panel tables beside their respective headings. Locus P-values retain the source precision, and `var_exp` is a fraction. The panel table reports the number of models with a P-value, significant models and distinct hit genes.
+
+Use **Significant xTWAS models** to filter the transcriptome-wide hits by gene, tissue, RNA modality, or locus. Each row represents one RNA model. The **Significant loci** table groups hits into contiguous regions, with links to each locus and to the genes with an RNA model retained by stepwise conditional TWAS. The conditional GWAS P is evaluated at the original lead SNP, the SNP with the lowest marginal GWAS P in the locus. [Models tested]({{ site.baseurl }}models/)
 
 **Shared xTWAS signals** lists other traits with at least one matching RNA model that passes the transcriptome-wide cutoff in both traits. For each trait, the cutoff is P < 0.05 divided by the total number of models in the release. A model matches when its weight file and full RNA phenotype ID are identical, so different tissues, modalities, or RNA phenotypes for the same gene do not count as a match. A gene is counted once even if several of its models match and pass. The table is sorted by shared gene count, then matching model count, and you can search by trait or gene. These counts use all models passing the cutoff before stepwise selection. Shared signals show association with both traits and leave the causal mechanism unresolved.
 
@@ -25,7 +31,7 @@ Expand **Directional secondary-trait test** to see a separate comparison. It sta
 
 ### Locus view
 
-Open locus 2 in the "Locomotion velocity, NPP test" associations table to compare marginal and conditional GWAS results on the same genomic and −log<sub>10</sub> P scales. The summary above the plots reports the marginal and conditional GWAS P at the same original lead SNP. [Locus 2]({{ site.baseurl }}traits/novelty_seeking_test_total_velocity/2/)
+Open locus 2 in the "Locomotion velocity, NPP test" associations table to compare marginal and conditional GWAS results on the same genomic and −log<sub>10</sub> P scales. The plot CSV contains SNP IDs, positions and marginal and conditional −log<sub>10</sub> P values. The summary above the plots reports the marginal and conditional GWAS P at the same original lead SNP. [Locus 2]({{ site.baseurl }}traits/novelty_seeking_test_total_velocity/2/)
 
 **Associated models** groups RNA features by gene and shows tissue, modality, signed TWAS Z, TWAS P, and cross-validation R². **Joint selection** records whether stepwise conditional TWAS retained the RNA model. The colocalization posteriors provide separate evidence for follow-up. **PP4** measures support for a shared causal variant and **PP3** measures support for distinct causal variants under the coloc model. Expand a model's diagnostics to see its full RNA phenotype ID, which is also included in the locus TSV download. [About the analyses]({{ site.baseurl }}about)
 

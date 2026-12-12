@@ -64,7 +64,7 @@ class GeneCountsTest(unittest.TestCase):
         output = data / "twas_out"
         output.mkdir(parents=True)
         site = root / "jekyll"
-        for directory in ("traits", "_data/trait_loci", "_data/trait_panels"):
+        for directory in ("traits", "_data/trait_loci", "_data/trait_panels", "assets/downloads/trait-results"):
             (site / directory).mkdir(parents=True)
         (data / "traits.tsv").write_text(
             "OUTPUT\tID\tN\tPROJECT\tTAGS\tNAME\tDESCRIPTION\n"
@@ -86,7 +86,7 @@ class GeneCountsTest(unittest.TestCase):
             report.write("FILE\tCHR\tP0\tP1\tHIT.GENES\tJOINT.GENES\tBEST.TWAS.P\tBEST.SNP.P\tCOND.SNP.P\tVAR.EXP\n")
             for i, (hits, joint) in enumerate([(1, 1), (16, 3), (1, 1), (3, 3)], 1):
                 prefix = f"data/twas_out/locus{i}"
-                report.write(f"{prefix}\tchr{i}\t1\t2\t{hits}\t{joint}\t1e-9\t1e-9\t1\t1\n")
+                report.write(f"{prefix}\tchr{i}\t1\t2\t{hits}\t{joint}\t1.23456789e-9\t1e-9\t1\t0.123456\n")
                 preview.write_tsv(root / f"{prefix}.genes", [*fields, "JOINT", "locus"],
                                   [r for r in rows if r["locus"] == str(i)])
 
@@ -95,13 +95,48 @@ class GeneCountsTest(unittest.TestCase):
         self.assertEqual([summary[k] for k in ("NUM.GENES", "NUM.MODELS", "NUM.JOINT.MODELS", "NUM.JOINT.GENES")],
                          [9, 56, 10, 7])
         renderer = preview.ROOT / "scripts/site/build_pages_for_trait.R"
+        locus_dir = site / "traits" / trait
+        locus_dir.mkdir()
+        (locus_dir / "1.md").touch()
+        (locus_dir / "5.models.tsv").touch()
         subprocess.run(["Rscript", renderer, trait], cwd=root, check=True)
+        self.assertTrue((locus_dir / "1.md").is_file())
+        self.assertFalse((locus_dir / "5.models.tsv").exists())
         locus = preview.read_tsv(site / f"_data/trait_loci/{trait}.tsv")[1]
         self.assertEqual([locus[k] for k in ("hit_genes", "hit_models", "joint_models", "joint_genes", "genes")],
                          ["4", "50", "5", "2", "Ctsc,Grm5"])
         hits = preview.read_tsv(site / f"_data/trait_hits/{trait}.tsv")
         selected = [r["gene_id"] for r in hits if r["locus"] == "2" and r["joint"] == "TRUE"]
         self.assertCountEqual(selected, ["Ctsc"] * 4 + ["Grm5"])
+
+        downloads = site / "assets/downloads/trait-results"
+        exported = preview.read_tsv(downloads / f"{trait}.hits.tsv")
+        self.assertEqual([{key: row[key] for key in hits[0]} for row in exported], hits)
+        self.assertEqual({row["trait_id"] for row in exported}, {trait})
+        self.assertEqual({row["panel"] for row in exported}, set(panels))
+        loci = preview.read_tsv(downloads / f"{trait}.loci.tsv")
+        self.assertEqual(loci[1]["best_twas_p"], "1.23456789e-9")
+        self.assertEqual(loci[1]["var_exp"], "0.123456")
+        counts = preview.read_tsv(downloads / f"{trait}.panels.tsv")
+        self.assertEqual(sum(int(row["num_hits"]) for row in counts), len(hits))
+
+        # A trait without loci can still have a significant model.
+        post = output / f"{trait}.post.tsv"
+        post.write_text(post.read_text().splitlines()[0] + "\n")
+        row = {k: rows[0][k] for k in fields}
+        for p_value in ("1.23e-250", "0.9"):
+            row["TWAS.P"] = p_value
+            preview.write_tsv(output / f"{trait}.all.tsv", fields, [row])
+            subprocess.run(["Rscript", renderer, trait], cwd=root, check=True)
+            path = downloads / f"{trait}.hits.tsv"
+            self.assertEqual(path.read_text().splitlines()[0].split("\t"), list(exported[0]))
+            result = preview.read_tsv(path)
+            if p_value == "0.9":
+                self.assertEqual(result, [])
+            else:
+                self.assertEqual([r["twas_p"] for r in result], [p_value])
+                self.assertEqual((result[0]["locus"], result[0]["joint"]), ("NA", "NA"))
+            self.assertEqual(preview.read_tsv(downloads / f"{trait}.loci.tsv"), [])
 
     def test_no_hits(self):
         summary, loci = self.restore("A\t0.5\t0.67\n", "", "")
