@@ -1,4 +1,4 @@
-function processData(rows) {
+function processData(rows, assembly) {
   const toNumber = value => {
     const number = Number(value);
     return value && Number.isFinite(number) ? number : null;
@@ -26,7 +26,7 @@ function processData(rows) {
     height: 520,
     margin: { l: 65, r: 25, b: 55, t: 30 },
     xaxis: { anchor: "y", matches: "x2", showticklabels: false },
-    xaxis2: { anchor: "y2", title: { text: "Physical position" } },
+    xaxis2: { anchor: "y2", title: { text: `Position (bp, ${assembly})` } },
     yaxis: { domain: [0.58, 1], range, matches: "y2", title: { text: "−log₁₀ P" } },
     yaxis2: { domain: [0, 0.42], range, title: { text: "−log₁₀ P" } },
     annotations: [

@@ -20,6 +20,8 @@
 
 title: Rat TWAS Hub
 name: Rat TWAS Hub
+twas_release: v4 TWAS revision 1
+genome_assembly: GRCr8
 description: >- # this means to ignore newlines until "baseurl:"
   Candidate susceptibility genes for complex traits in outbred rats
 baseurl: "/" # the subpath of your site, e.g. /blog

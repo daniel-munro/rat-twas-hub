@@ -5,7 +5,7 @@ permalink: projects/
 
 # Projects
 
-Each project provided GWAS data for one or more traits.
+Each project provided GWAS data for one or more traits. See [guidance on reusing GWAS data]({{ site.baseurl }}#reusing-gwas-data).
 Only traits from the original studies with sufficient information and biological interpretability are included in this portal.
 
 <div class="table-responsive">

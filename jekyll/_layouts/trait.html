@@ -16,7 +16,9 @@ layout: base
   <strong>GWAS sample size</strong> {{ trait.N }} ·
   <strong>Study</strong>
   <a href="{{ site.baseurl }}projects/#{{ trait.PROJECT }}">{{ study.title | default: trait.PROJECT | escape }}</a>
-  · <a href="{% if site.preview %}{{ site.url }}{% endif %}{{ site.baseurl }}data/{{ trait.ID }}.tar.bz2" download>Download {{ trait.NAME | escape }} xTWAS results (tar.bz2)</a>
+</p>
+<p>
+  <a href="{% if site.preview %}{{ site.url }}{% endif %}{{ site.baseurl }}data/{{ trait.ID }}.tar.bz2" download>Download {{ trait.NAME | escape }} xTWAS results (tar.bz2)</a> · {{ site.twas_release }} · {{ site.genome_assembly }} · <a href="{{ site.baseurl }}#reusing-gwas-data">GWAS reuse guidance</a>
 </p>
 
 {% if trait.DESCRIPTION != "NA" %}
@@ -93,6 +95,7 @@ layout: base
 {% endif %}
 
 <h3>Significant Loci</h3>
+<p>Start and end positions are in base pairs on {{ site.genome_assembly }} ({{ site.twas_release }}).</p>
 
 <table id="loci">
   <thead>

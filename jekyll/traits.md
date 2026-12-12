@@ -7,6 +7,8 @@ layout: base
 {: .text-center }
 ### **{{ site.data.stats.n_traits }}** traits &middot; **{{ site.data.stats.n_loci }}** associated loci &middot; **{{ site.data.stats.n_gene_trait_assocs }}** unique gene–trait pairs
 
+<p><strong>{{ site.twas_release }} · {{ site.genome_assembly }}</strong> · <a href="{{ site.baseurl }}#reusing-gwas-data">GWAS reuse guidance</a></p>
+
 <p><a href="{{ site.baseurl }}assets/downloads/traits.tsv" download>Download trait metadata (TSV)</a>, including GWAS sample sizes, project IDs, tags, names, and descriptions.</p>
 
 <div id="tag-filter-bar" class="mb-3">
@@ -29,7 +31,7 @@ layout: base
         <th title="RNA models retained by stepwise conditioning">Selected models</th>
         <th title="Distinct genes with a selected RNA model">Genes with selected models</th>
         <th data-bs-toggle="tooltip" data-bs-placement="top" title="Project that produced the GWAS data">Project</th>
-        <th data-bs-toggle="tooltip" data-bs-placement="top" title="Link to download the FUSION TWAS association data">Data</th>
+        <th data-bs-toggle="tooltip" data-bs-placement="top" title="Download FUSION TWAS results ({{ site.twas_release }}, {{ site.genome_assembly }})">Data</th>
       </tr>
     </thead>
     <tbody>
@@ -43,7 +45,7 @@ layout: base
         <td>{{ trait.NUM_JOINT_MODELS }}</td>
         <td>{{ trait.NUM_JOINT_GENES }}</td>
         <td><a href="{{ site.baseurl }}projects/#{{ trait.PROJECT }}">{{ trait.PROJECT }}</a></td>
-        <td>{% if site.preview %}&mdash;{% else %}<a href="{{ site.baseurl }}data/{{ trait.ID }}.tar.bz2"><i class="far fa-file-archive" aria-hidden="true"></i></a>{% endif %}</td>
+        <td>{% if site.preview %}&mdash;{% else %}<a href="{{ site.baseurl }}data/{{ trait.ID }}.tar.bz2" aria-label="Download {{ trait.NAME | escape }} xTWAS results ({{ site.twas_release }} · {{ site.genome_assembly }})" download><i class="far fa-file-archive" aria-hidden="true"></i></a>{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>

@@ -26,6 +26,7 @@ where: "locus_num", page.locus_num | first %}
 </p>
 
 <h1>{{ locus.chr }}:{{ page.pos0 }}-{{ page.pos1 }}</h1>
+<p>{{ site.twas_release }} · {{ site.genome_assembly }}</p>
 
 <h2>Trait: {{ trait.NAME }}</h2>
 
@@ -59,7 +60,7 @@ where: "locus_num", page.locus_num | first %}
 {% assign models = site.data.locus_models[page.trait_id][locus_num_str] %}
 {% assign first_model = models | first %}
 {% if first_model.full_id %}
-<p><a href="../{{ page.locus_num }}.models.tsv" download>Download locus models with full RNA phenotype IDs (TSV)</a></p>
+<p><a href="../{{ page.locus_num }}.models.tsv" download>Download locus models with full RNA phenotype IDs (TSV)</a> · {{ site.twas_release }} · {{ site.genome_assembly }}</p>
 {% endif %}
 
 <div class="table-responsive">
@@ -123,7 +124,7 @@ where: "locus_num", page.locus_num | first %}
       if (!response.ok) throw new Error(response.statusText);
       return response.text();
     })
-    .then(csv => processData(d3.csvParse(csv)))
+    .then(csv => processData(d3.csvParse(csv), {{ site.genome_assembly | jsonify }}))
     .catch(() => {
       document.querySelector("#graph").textContent = "The GWAS plot data could not be loaded.";
     });
