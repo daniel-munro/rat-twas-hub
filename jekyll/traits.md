@@ -7,7 +7,7 @@ layout: base
 {: .text-center }
 ### **{{ site.data.stats.n_traits }}** traits &middot; **{{ site.data.stats.n_loci }}** associated loci &middot; **{{ site.data.stats.n_gene_trait_assocs }}** unique gene–trait pairs
 
-<p><strong>{{ site.twas_release }} · {{ site.genome_assembly }}</strong> · <a href="{{ site.baseurl }}#reusing-gwas-data">GWAS reuse guidance</a></p>
+<p><strong>{{ site.twas_release }} · {{ site.genome_assembly }}</strong></p>
 
 {% assign downloads = site.baseurl | append: "assets/downloads/trait-results/" %}
 {% unless site.preview %}

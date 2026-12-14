@@ -11,10 +11,10 @@ A transcriptomic model was trained for each RNA phenotype in each tissue. The ta
   <table class="table table-hover">
     <thead>
       <tr>
-        <th>Tissue</th>
-        <th>Modality</th>
-        <th>Sample size</th>
-        <th>Models</th>
+        <th title="Tissue used to train the RNA model">Tissue</th>
+        <th title="Type of RNA variation modeled, such as expression or splicing">Modality</th>
+        <th title="Number of samples in the training panel">Sample size</th>
+        <th title="Number of RNA models meeting the cis-heritability cutoff in this panel">Models</th>
       </tr>
     </thead>
     <tbody>

@@ -22,8 +22,7 @@ layout: base
   <a class="btn btn-primary" href="{{ downloads }}.hits.tsv" download>Download significant models (TSV)</a>
   <a class="btn btn-outline-primary" href="{% if site.preview %}{{ site.url }}{% endif %}{{ site.baseurl }}data/{{ trait.ID }}.tar.bz2" download>Download full xTWAS archive (tar.bz2)</a>
 </p>
-<p>{{ site.twas_release }} · {{ site.genome_assembly }} · <a href="{{ site.baseurl }}#reusing-gwas-data">GWAS reuse guidance</a>
-</p>
+<p>{{ site.twas_release }} · {{ site.genome_assembly }}</p>
 
 {% if trait.DESCRIPTION != "NA" %}
 <p>{{ trait.DESCRIPTION }}</p>
@@ -72,12 +71,21 @@ layout: base
 </div>
 <table id="trait-hits">
   <thead>
-    <tr><th>Gene</th><th>Tissue</th><th>RNA modality</th><th>RNA phenotype ID</th><th>TWAS Z</th><th>TWAS P</th><th>Locus</th><th>Selected</th></tr>
+    <tr>
+      <th title="Gene represented by the RNA model">Gene</th>
+      <th title="Tissue used to train the RNA model">Tissue</th>
+      <th title="Type of RNA variation modeled, such as expression or splicing">RNA modality</th>
+      <th title="Full identifier of the RNA feature predicted by the model">RNA phenotype ID</th>
+      <th title="Signed association statistic. Positive values indicate that higher predicted RNA phenotype values are associated with higher trait values.">TWAS Z</th>
+      <th title="P-value for the association between the predicted RNA phenotype and the trait before conditioning">TWAS P</th>
+      <th title="Numbers link to genomic regions containing this hit for the trait. A dash means no locus was reported.">Locus</th>
+      <th title="Did stepwise conditional TWAS retain this model in at least one locus? A dash means no locus was reported.">Selected</th>
+    </tr>
   </thead>
   <tbody>
     {% for hit in hits %}
     <tr>
-      <td><a href="{{ site.baseurl }}genes/{{ hit.gene_id }}">{{ hit.gene_id | escape }}</a></td>
+      <td><a class="result-link" href="{{ site.baseurl }}genes/{{ hit.gene_id }}">{{ hit.gene_id | escape }}</a></td>
       <td>{{ hit.tissue | escape }}</td>
       <td>{{ hit.modality | escape }}</td>
       <td>{{ hit.pheno_id | escape }}</td>
@@ -87,7 +95,7 @@ layout: base
         {% if hit.locus %}
           {% assign locus_ids = hit.locus | split: "," %}
           {% for locus_id in locus_ids %}
-          <a href="{{ site.baseurl }}traits/{{ page.id }}/{{ locus_id }}/">{{ locus_id }}</a>{% unless forloop.last %}, {% endunless %}
+          <a class="result-link" href="{{ site.baseurl }}traits/{{ page.id }}/{{ locus_id }}/">{{ locus_id }}</a>{% unless forloop.last %}, {% endunless %}
           {% endfor %}
         {% else %}—{% endif %}
       </td>
@@ -172,13 +180,7 @@ layout: base
     {% assign loci = site.data.trait_loci[page.id] %} {% for locus in loci %}
     <tr>
       <td>
-        <em>
-          <a
-            href="{{ site.baseurl }}traits/{{ page.id }}/{{ locus.locus_num }}"
-          >
-            {{ locus.locus_num }}
-          </a>
-        </em>
+        <a class="result-link" href="{{ site.baseurl }}traits/{{ page.id }}/{{ locus.locus_num }}">{{ locus.locus_num }}</a>
       </td>
       <td>{{ locus.chr }}</td>
       <td>{{ locus.p0 }}</td>
@@ -191,12 +193,10 @@ layout: base
       <td>{{ locus.best_snp_p }}</td>
       <td>{{ locus.cond_snp_p }}</td>
       <td>
-        <em>
-          {% assign gene_ids = locus.genes | split: ',' %} {% for gene_id in
-          gene_ids %}
-          <a href="{{ site.baseurl }}genes/{{ gene_id }}">{{ gene_id }}</a>
-          {% unless forloop.last %} {% endunless %} {% endfor %}
-        </em>
+        {% assign gene_ids = locus.genes | split: ',' %}
+        {% for gene_id in gene_ids %}
+        <a class="result-link" href="{{ site.baseurl }}genes/{{ gene_id }}">{{ gene_id }}</a>
+        {% endfor %}
       </td>
     </tr>
     {% endfor %}
@@ -225,10 +225,10 @@ layout: base
 <table id="shared-xtwas">
   <thead>
     <tr>
-      <th>Trait</th>
-      <th>Shared genes</th>
-      <th>Matching models</th>
-      <th>Genes</th>
+      <th title="Other trait with a significant association for the same RNA model">Trait</th>
+      <th title="Number of distinct genes with at least one matching model significant in both traits">Shared genes</th>
+      <th title="Number of models with the same weight file and RNA phenotype ID that are significant in both traits">Matching models</th>
+      <th title="Genes with matching models significant in both traits">Genes</th>
     </tr>
   </thead>
   <tbody>
@@ -243,7 +243,7 @@ layout: base
       <td>
         {% assign gene_ids = row.genes_twas | split: ',' %}
         {% for gene_id in gene_ids %}
-        <a href="{{ site.baseurl }}genes/{{ gene_id }}">{{ gene_id }}</a>
+        <a class="result-link" href="{{ site.baseurl }}genes/{{ gene_id }}">{{ gene_id }}</a>
         {% endfor %}
       </td>
     </tr>
@@ -262,12 +262,12 @@ layout: base
   <table id="secondary-trait-test">
     <thead>
       <tr>
-        <th>Secondary trait</th>
-        <th>Genes passing the test</th>
+        <th title="Trait in which the significant models from the current trait are retested">Secondary trait</th>
+        <th title="Number of distinct genes with a model passing the secondary-trait cutoff">Genes passing the test</th>
         <th title="Mean squared Z for passing models divided by the secondary trait's overall mean squared Z">Chi<sup>2</sup> ratio</th>
         <th title="Pearson correlation of paired model Z-scores">Z-score r</th>
-        <th>Correlation P</th>
-        <th>Genes</th>
+        <th title="P-value for the Pearson correlation between paired TWAS Z-scores">Correlation P</th>
+        <th title="Genes with at least one model passing the secondary-trait cutoff">Genes</th>
       </tr>
     </thead>
     <tbody>
@@ -284,7 +284,7 @@ layout: base
         <td>
           {% assign gene_ids = row.genes | split: ',' %}
           {% for gene_id in gene_ids %}
-          <a href="{{ site.baseurl }}genes/{{ gene_id }}">{{ gene_id }}</a>
+          <a class="result-link" href="{{ site.baseurl }}genes/{{ gene_id }}">{{ gene_id }}</a>
           {% endfor %}
         </td>
       </tr>
@@ -305,7 +305,13 @@ layout: base
 <p><a href="{{ downloads }}.panels.tsv" download>Download panel counts (TSV)</a> · Each panel counts distinct genes with a hit and significant models among models with a TWAS P-value.</p>
 <table id="panels">
   <thead>
-    <tr><th>Tissue</th><th>RNA modality</th><th>Genes with hits</th><th>Significant models</th><th>Models tested</th></tr>
+    <tr>
+      <th title="Tissue used to train the RNA model">Tissue</th>
+      <th title="Type of RNA variation modeled, such as expression or splicing">RNA modality</th>
+      <th title="Number of distinct genes with a significant model in this panel">Genes with hits</th>
+      <th title="Number of models passing the transcriptome-wide cutoff in this panel">Significant models</th>
+      <th title="Number of models with a reported TWAS P-value in this panel">Models tested</th>
+    </tr>
   </thead>
   <tbody>
     {% for row in panels %}

@@ -18,7 +18,8 @@ layout: base
 </p>
 
 <p>
-  <a id="association-download" class="btn btn-primary" download
+  <a id="association-download" class="btn btn-primary"
+     download="{{ page.id }}.associations.tsv.gz"
      href="{{ site.baseurl }}genes/{{ page.id }}/{{ page.id }}.associations.tsv.gz">
     Download all {{ page.id | escape }} associations (TSV.gz)
   </a>
@@ -37,7 +38,17 @@ layout: base
 <p>Each row shows the significant model with the smallest TWAS P for that trait{% if site.preview %} in this preview{% endif %}.</p>
 <div class="table-responsive">
   <table id="gene-hits" class="table table-sm">
-    <thead><tr><th>Trait</th><th>Tissue</th><th>RNA modality</th><th>RNA phenotype ID</th><th>TWAS Z</th><th>TWAS P</th><th>Locus</th></tr></thead>
+    <thead>
+      <tr>
+        <th title="Trait tested for association with the RNA model">Trait</th>
+        <th title="Tissue used to train the RNA model">Tissue</th>
+        <th title="Type of RNA variation modeled, such as expression or splicing">RNA modality</th>
+        <th title="Full identifier of the RNA feature predicted by the model">RNA phenotype ID</th>
+        <th title="Signed association statistic. Positive values indicate that higher predicted RNA phenotype values are associated with higher trait values.">TWAS Z</th>
+        <th title="P-value for the association between the predicted RNA phenotype and the trait before conditioning">TWAS P</th>
+        <th title="Numbers link to genomic regions containing this hit for the trait. A dash means no locus was reported.">Locus</th>
+      </tr>
+    </thead>
     <tbody>
       {% for hit in summary.hits %}
       <tr>
@@ -67,7 +78,15 @@ layout: base
 <p>Predictor and cross-validation R² are the values recorded in the reference TWAS results. A dash indicates no recorded value there.</p>
 <div class="table-responsive">
 <table id="model-summary" class="table table-sm">
-  <thead><tr><th>Tissue</th><th>RNA modality</th><th>RNA phenotype ID</th><th>Selected predictor</th><th>Cross-validation R<sup>2</sup></th></tr></thead>
+  <thead>
+    <tr>
+      <th title="Tissue used to train the RNA model">Tissue</th>
+      <th title="Type of RNA variation modeled, such as expression or splicing">RNA modality</th>
+      <th title="Full identifier of the RNA feature predicted by the model">RNA phenotype ID</th>
+      <th title="Prediction method chosen to estimate this RNA phenotype from genotypes in this tissue">Selected predictor</th>
+      <th title="Adjusted R² measuring how well the model predicts the RNA phenotype in held-out samples">Cross-validation R<sup>2</sup></th>
+    </tr>
+  </thead>
   <tbody>
     {% for model in summary.models %}
     <tr>

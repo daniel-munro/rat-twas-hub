@@ -10,16 +10,13 @@ TWAS (transcriptome-wide association study) is an approach to estimate the genet
 **What can you do here?** Search the full list of analyzed traits and diseases in the <a class="border" href="{{ site.baseurl }}traits">TRAITS</a> tab. See all genes and loci associated with a given trait like <a class="border" href="{{ site.baseurl }}traits/novelty_seeking_test_total_velocity">Locomotion velocity, NPP test</a> and browse cross-trait associations. See gene conditional analyses at individual loci like <a class="border" href="{{ site.baseurl }}traits/novelty_seeking_test_total_velocity/2/">chr1:149,923,636-152,140,050</a> ({{ site.genome_assembly }}) and filter all associated models. Evaluate predictive models for individual genes like <a class="border" href="{{ site.baseurl }}genes/Ctsc">Ctsc</a> and browse all corresponding trait associations. All genes with predictive models are listed in the <a class="border" href="{{ site.baseurl }}genes">GENES</a> tab.
 See <a class="border" href="{{ site.baseurl }}usage/">USAGE</a> for a more detailed guide.
 
-## Citing Rat TWAS Hub
-
-Please cite the RatGTEx preprint when reporting results from the Hub and include the TWAS release and genome assembly ({{ site.twas_release }} · {{ site.genome_assembly }}).
-
-Munro et al. [Deep transcriptomic analysis of molecular mediators of complex traits in heterogeneous stock (HS) rats](https://www.biorxiv.org/content/10.64898/2026.11.05.764420v1). *bioRxiv* (2026). doi:10.64898/2026.11.05.764420
-
-## Reusing GWAS data
-
-Some GWAS datasets are unpublished. Check [Projects]({{ site.baseurl }}projects/) for the source study and any listed publication. Before reusing GWAS data, email [Abraham Palmer](https://palmerlab.org) and [Daniel Munro](mailto:dmunro@health.ucsd.edu) with the traits and planned use so they can confirm which data you can use and which studies to cite.
-
-## Contact
+## Contact / cite us
+{: #contact }
 
 For technical help with the site or data, email Daniel Munro at [dmunro@health.ucsd.edu](mailto:dmunro@health.ucsd.edu).
+
+Some traits come from [studies]({{ site.baseurl }}projects/) that have not yet been published. To cite the Rat TWAS Hub, email [Abraham Palmer](https://palmerlab.org/) and Daniel with specifics so we can decide which data can be used and which studies to cite.
+
+Please cite the RatGTEx preprint and include the TWAS release and genome assembly ({{ site.twas_release }} · {{ site.genome_assembly }}) when reporting Hub results.
+
+Munro et al. [Deep transcriptomic analysis of molecular mediators of complex traits in heterogeneous stock (HS) rats](https://www.biorxiv.org/content/10.64898/2026.11.05.764420v1). *bioRxiv* (2026). doi:10.64898/2026.11.05.764420

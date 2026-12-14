@@ -61,23 +61,23 @@ where: "locus_num", page.locus_num | first %}
 {% assign models = site.data.locus_models[page.trait_id][locus_num_str] %}
 {% assign first_model = models | first %}
 {% if first_model.full_id %}
-<p><a href="../{{ page.locus_num }}.models.tsv" download>Download locus models with full RNA phenotype IDs (TSV)</a> · {{ site.twas_release }} · {{ site.genome_assembly }}</p>
+<p><a href="../{{ page.locus_num }}.models.tsv" download="{{ page.trait_id }}.locus-{{ page.locus_num }}.models.tsv">Download locus models with full RNA phenotype IDs (TSV)</a> · {{ site.twas_release }} · {{ site.genome_assembly }}</p>
 {% endif %}
 
 <div class="table-responsive">
   <table id="locus-models" class="table table-sm align-middle">
     <thead>
       <tr>
-        <th scope="col">Tissue</th>
-        <th scope="col">RNA modality</th>
-        <th scope="col">RNA feature</th>
-        <th scope="col">TWAS Z</th>
-        <th scope="col">TWAS P</th>
-        <th scope="col">Shared-variant posterior (PP4)</th>
-        <th scope="col">Distinct-variant posterior (PP3)</th>
-        <th scope="col">Cross-validation R<sup>2</sup></th>
-        <th scope="col">Joint selection</th>
-        <th scope="col">Model details</th>
+        <th scope="col" title="Tissue used to train the RNA model">Tissue</th>
+        <th scope="col" title="Type of RNA variation modeled, such as expression or splicing">RNA modality</th>
+        <th scope="col" title="Short label for the RNA phenotype. Expand model details for the full ID.">RNA feature</th>
+        <th scope="col" title="Signed association statistic. Positive values indicate that higher predicted RNA phenotype values are associated with higher trait values.">TWAS Z</th>
+        <th scope="col" title="P-value for the association between the predicted RNA phenotype and the trait before conditioning">TWAS P</th>
+        <th scope="col" title="Posterior probability that the RNA and GWAS signals share a causal variant">Shared-variant posterior (PP4)</th>
+        <th scope="col" title="Posterior probability that different causal variants explain the RNA and GWAS signals">Distinct-variant posterior (PP3)</th>
+        <th scope="col" title="Adjusted R² measuring how well the model predicts the RNA phenotype in held-out samples">Cross-validation R<sup>2</sup></th>
+        <th scope="col" title="Did stepwise conditional TWAS retain this model in this locus?">Joint selection</th>
+        <th scope="col" title="Expand for the predictor, weights count, cross-validation P-value and cis-heritability">Model details</th>
       </tr>
     </thead>
     {% assign gene_groups = models | group_by: "gene_id" | sort: "name" %}
