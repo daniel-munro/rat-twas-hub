@@ -62,7 +62,7 @@ layout: base
           {% if hit.locus %}
             {% assign locus_ids = hit.locus | split: "," %}
             {% for locus_id in locus_ids %}
-            <a href="{{ site.baseurl }}traits/{{ hit.trait_id }}/{{ locus_id }}/">{{ locus_id }}</a>{% unless forloop.last %}, {% endunless %}
+            <a class="result-link" href="{{ site.baseurl }}traits/{{ hit.trait_id }}/{{ locus_id }}/">{{ locus_id }}</a>{% unless forloop.last %}, {% endunless %}
             {% endfor %}
           {% else %}—{% endif %}
         </td>

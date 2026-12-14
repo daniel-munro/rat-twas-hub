@@ -72,6 +72,8 @@ a.border:hover {
   color: #0e4aa3;
 }
 
+#genes td em a,
+#cross-species-table td em a,
 td a.result-link {
   border-radius: 3px;
   background: #dde9fc;
@@ -82,6 +84,8 @@ td a.result-link {
   margin: 0 5px 0 0;
 }
 
+#genes td em a:hover,
+#cross-species-table td em a:hover,
 td a.result-link:hover {
   border: 1px solid #5694f1;
   color: #0e4aa3;
@@ -135,7 +139,8 @@ table td {
   white-space: nowrap;
 }
 
-table#projects td {
+table#projects td,
+table.change-log td:last-child {
   white-space: normal;
 }
 
